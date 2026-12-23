@@ -10,16 +10,18 @@ from pathlib import Path
 W, H = 1200, 420
 SECONDS, FRAMES = 12, 84
 CAMERA = 1100
-PITCH = 15.5         # distance between letter dots
+PITCH = 13           # distance between letter dots
 LAYERS = (-20, 0, 20)  # letter thickness, front to back
 THEMES = {"dark": ("#f0f6fc", "#ff7a45"), "light": ("#1f2328", "#e5480d")}
 
 GLYPHS = {
     "m": ["", "", "#### ###", "##  ##  ##", "##  ##  ##", "##  ##  ##", "##  ##  ##", "", ""],
-    "g": ["", "", " ######", "##   ##", "##   ##", "##   ##", " ######", "     ##", " #####"],
+    "a": ["", "", " #####", "     ##", " ######", "##   ##", " ######", "", ""],
+    "d": ["     ##", "     ##", " ######", "##   ##", "##   ##", "##   ##", " ######", "", ""],
+    "i": ["##", "", "##", "##", "##", "##", "##", "", ""],
     "s": ["", "", " ######", "##", " #####", "     ##", "######", "", ""],
-    "k": ["##", "##", "##  ##", "## ##", "####", "## ##", "##  ##", "", ""],
     "o": ["", "", " #####", "##   ##", "##   ##", "##   ##", " #####", "", ""],
+    "n": ["", "", "######", "##   ##", "##   ##", "##   ##", "##   ##", "", ""],
 }
 
 
@@ -76,7 +78,7 @@ def build(word):
             burst = 1 + .55 * math.sin(math.pi * mix)
             x, y, s = project(*(p + (q - p) * mix for p, q in zip((c * burst for c in a), b)))
             depth = (s - .85) / .33          # ~0 far side, ~1 near side
-            size = (1.2 + 5 * depth) * (1 - mix) + (5.9 if tz == LAYERS[0] else 2.8) * s * mix
+            size = (1.2 + 5 * depth) * (1 - mix) + (5 if tz == LAYERS[0] else 2.4) * s * mix
             pts.append((x, y, max(1, size)))
         tracks.append((tz, last, pts))
     return sorted(tracks, key=lambda t: -t[0])  # back layers are painted first
@@ -107,7 +109,7 @@ def svg(tracks, ink, accent, word, still=False):
 
 
 if __name__ == "__main__":
-    word, here = "mgskko", Path(__file__).parent
+    word, here = "maddison", Path(__file__).parent
     tracks = build(word)
     for theme, colors in THEMES.items():
         (here / f"hero-{theme}.svg").write_text(svg(tracks, *colors, word))
