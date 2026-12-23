@@ -1,23 +1,12 @@
-## 👋 😄 Hi
+<div align="center">
+  <a href="https://mgskko.github.io/">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/hero-dark-still.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/hero-light-still.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+      <img src="assets/hero-light.svg" width="100%" alt="mgskko">
+    </picture>
+  </a>
 
-
-블로그 : https://mgskko.github.io/
-
-<!--
- ![Metrics](/github-metrics-mgskko.svg)
-
-
-**mgskko/mgskko** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
-
+  👋 Hi &nbsp;·&nbsp; [블로그](https://mgskko.github.io/)
+</div>
