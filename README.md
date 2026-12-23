@@ -7,28 +7,36 @@
       <img src="assets/hero-light.svg" width="100%" alt="mgskko. 배우고, 기록하고, 데이터로 돌아봐요">
     </picture>
   </a>
-  <a href="https://github.com/mgskko/blackpink-futsal-stats">
+  <a href="https://github.com/mgskko/Teamproject_FBC_Algorithm">
     <picture>
-      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/futsal-dark-still.svg">
-      <source media="(prefers-reduced-motion: reduce)" srcset="assets/futsal-light-still.svg">
-      <source media="(prefers-color-scheme: dark)" srcset="assets/futsal-dark.svg">
-      <img src="assets/futsal-light.svg" width="100%" alt="버니즈 FC 애널리틱스. 엑셀로 2년을 버티던 풋살 기록, 직접 만든 앱으로 옮겼어요">
+      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/graph-dark-still.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/graph-light-still.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/graph-dark.svg">
+      <img src="assets/graph-light.svg" width="100%" alt="FBC 클러스터링. 이웃이 많은 점을 중심으로 그래프를 묶는 알고리즘을 팀으로 만들었어요">
     </picture>
   </a>
-  <a href="https://mgskko.github.io/vibecoding/VibeCoding_lineup_solver/">
+  <a href="https://github.com/mgskko/Project_Meteorite_Landings">
     <picture>
-      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/lineup-dark-still.svg">
-      <source media="(prefers-reduced-motion: reduce)" srcset="assets/lineup-light-still.svg">
-      <source media="(prefers-color-scheme: dark)" srcset="assets/lineup-dark.svg">
-      <img src="assets/lineup-light.svg" width="100%" alt="라인업 생성기. 프롬프트로 풀다 포기하고, 4쿼터 로테이션 솔버를 짰어요">
+      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/meteorites-dark-still.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/meteorites-light-still.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/meteorites-dark.svg">
+      <img src="assets/meteorites-light.svg" width="100%" alt="운석 데이터 분석. SQL, 파이썬, 태블로로 들여다보니 운석은 남극에서 가장 많이 나왔어요">
     </picture>
   </a>
-  <a href="https://mgskko.github.io/categories/">
+  <a href="https://github.com/mgskko/notification-log">
     <picture>
-      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/blog-dark-still.svg">
-      <source media="(prefers-reduced-motion: reduce)" srcset="assets/blog-light-still.svg">
-      <source media="(prefers-color-scheme: dark)" srcset="assets/blog-dark.svg">
-      <img src="assets/blog-light.svg" width="100%" alt="Study Note 블로그. 코딩테스트 98, 데이터 41, AI·ML 28, CS 18, 개발 15, 모두 글 200개">
+      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/notifications-dark-still.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/notifications-light-still.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/notifications-dark.svg">
+      <img src="assets/notifications-light.svg" width="100%" alt="알림 기록함. 아이폰 알림을 모아 검색하는 웹앱, 기록은 서버로 보내지 않아요">
+    </picture>
+  </a>
+  <a href="https://github.com/mgskko/Algorithm">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/sorting-dark-still.svg">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/sorting-light-still.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/sorting-dark.svg">
+      <img src="assets/sorting-light.svg" width="100%" alt="백준 문제 풀이. 정렬, 그리디, DP까지 파이썬으로 94문제를 풀었어요">
     </picture>
   </a>
 </div>

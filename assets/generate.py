@@ -17,10 +17,6 @@ THEMES = {
 }
 FONT = "-apple-system,'Apple SD Gothic Neo','Segoe UI','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR',sans-serif"
 
-# Posts per field on https://mgskko.github.io/categories/
-POSTS_AS_OF = "2026년 12월 기준"
-POSTS = [("코딩테스트", 98), ("데이터", 41), ("AI · ML", 28), ("CS", 18), ("개발", 15)]
-
 GLYPHS = {
     "m": ["", "", "#### ###", "##  ##  ##", "##  ##  ##", "##  ##  ##", "##  ##  ##", "", ""],
     "g": ["", "", " ######", "##   ##", "##   ##", "##   ##", " ######", "     ##", " #####"],
@@ -96,73 +92,130 @@ def hero(frames=84):
     return dots
 
 
-def football(cx, cy, radius=135, frames=48):
-    """A spinning ball; its twelve pentagons are the accent dots."""
-    g = (1 + math.sqrt(5)) / 2
-    n = math.sqrt(1 + g * g)
-    corners = [c for a in (-1, 1) for b in (-g, g)
-               for c in ((0, a / n, b / n), (a / n, b / n, 0), (b / n, 0, a / n))]
+def graph(cx, cy, frames=60):
+    """A graph whose weak links dissolve until only the clusters remain."""
+    random.seed(4)
+    centers = [(-95, -50, 30), (95, -62, -30), (-50, 75, -50), (100, 62, 45)]
+    nodes, edges = [], []
+    for k, c in enumerate(centers):
+        first = len(nodes)
+        nodes.append((c, k, True))
+        for p in fibonacci_sphere(11, 58):
+            nodes.append((tuple(u + v * random.uniform(.75, 1.1) for u, v in zip(c, p)), k, False))
+            edges.append((first, len(nodes) - 1))
+        edges += [(first + i, first + i + 1) for i in range(1, 11, 2)]
+    while len(edges) < 100:
+        i, j = random.sample(range(len(nodes)), 2)
+        if nodes[i][1] != nodes[j][1] and math.dist(nodes[i][0], nodes[j][0]) < 150:
+            edges.append((i, j))
+
+    def split(t):
+        return smooth((t - .2) / .22) - smooth((t - .8) / .18)
+
+    def place(i, t):
+        (x, y, z), k, _ = nodes[i]
+        push = .42 * split(t)
+        x, y, z = (v * .92 + c * push for v, c in zip((x, y, z), centers[k]))
+        return spin(x, y * .92, z, 2 * math.pi * t, .25)
+
+    times = [f / frames for f in range(frames + 1)]
     dots = []
-    for p in fibonacci_sphere(620, radius):
-        patch = max(sum(u * v for u, v in zip(p, c)) for c in corners) / radius > .945
-        pts = []
-        for f in range(frames + 1):
-            x, y, z = spin(*p, 2 * math.pi * f / frames, .4)
-            sx, sy, _ = project(x, y, z, cx, cy)
-            facing = max(0, -z / radius)
-            pts.append((sx, sy, (7 if patch else 3.6) * min(1, facing * 1.6)))
-        dots.append(("accent" if patch else "ink", 1 if patch else .75, pts))
+    for i, j in edges:
+        weak = nodes[i][1] != nodes[j][1]
+        for step in (.2, .4, .6, .8):
+            pts = []
+            for t in times:
+                p = [u + (v - u) * step for u, v in zip(place(i, t), place(j, t))]
+                x, y, s = project(*p, cx, cy)
+                pts.append((x, y, 2.1 * s * (1 - split(t) if weak else 1)))
+            dots.append(("ink", .45, pts))
+    for i, (_, _, center) in enumerate(nodes):
+        pts = [project(*place(i, t), cx, cy) for t in times]
+        dots.append(("accent" if center else "ink", 1,
+                     [(x, y, (12 if center else 5.5) * s ** 2) for x, y, s in pts]))
     return dots
 
 
-def court(cx, cy, frames=64):
-    """A futsal court whose players trade places over four quarters."""
-    a, b, step = 210, 115, 15
-    lines = [(x, z) for x in range(-a, a + 1, step) for z in (-b, b)]
-    lines += [(x, -b + 230 * i / 16) for x in (-a, 0, a) for i in range(1, 16)]
-    lines += [(38 * math.cos(k * math.pi / 8), 38 * math.sin(k * math.pi / 8)) for k in range(16)]
-    for side in (-1, 1):
-        lines += [(side * (a - 62 * math.cos(k * math.pi / 10)), 62 * math.sin(k * math.pi / 10))
-                  for k in range(-4, 5)]
-    # keeper, back, left, right, front, two on the bench
-    slots = [(-185, 0), (-105, 0), (10, -78), (10, 78), (120, 0), (-40, 165), (40, 165)]
-    after = {0: 0, 1: 2, 2: 4, 4: 5, 5: 1, 3: 6, 6: 3}  # back to the start after 4 quarters
+def meteorites(cx, cy, radius=150, frames=48):
+    """Real landing sites on a faint globe; Antarctica is the accent."""
+    path = Path(__file__).parent / "meteorites.csv"
+    places = [(p, 1.7, "ink", .3) for p in fibonacci_sphere(420, radius)]
+    for row in path.read_text().split()[1:]:
+        lat, lon, count = map(int, row.split(","))
+        a, b = math.radians(lat), math.radians(lon)
+        p = (radius * math.cos(a) * math.sin(b), -radius * math.sin(a), -radius * math.cos(a) * math.cos(b))
+        places.append((p, 2.3 + 1.1 * math.log10(count), "accent" if lat < -60 else "ink", 1))
+    dots = []
+    for p, size, color, opacity in places:
+        pts = []
+        for f in range(frames + 1):
+            x, y, z = spin(*p, -2 * math.pi * f / frames, -.62)
+            sx, sy, _ = project(x, y, z, cx, cy)
+            if z > 25 and pts:  # hidden behind the globe: no need to move
+                sx, sy = pts[-1][:2]
+            pts.append((sx, sy, size * min(1, max(0, -z / radius) * 2.2)))
+        pts[-1] = pts[0]
+        dots.append((color, opacity, pts))
+    return dots
 
-    def view(x, h, z, t):
-        x, y, z = spin(x, h, z, .32 * math.sin(2 * math.pi * t), -.85)
+
+def phone(cx, cy, frames=60):
+    """A phone collecting notifications, one line of dots at a time."""
+    w, h, cards = 82, 150, 5
+
+    def view(x, y, z, t):
+        x, y, z = spin(x, y, z, -.3 + .32 * math.sin(2 * math.pi * t), -.12)
         return project(x, y, z, cx, cy)
 
+    outline = [(x, side * h) for x in range(-w + 14, w - 13, 12) for side in (-1, 1)]
+    outline += [(side * w, y) for y in range(-h + 14, h - 13, 12) for side in (-1, 1)]
+    outline += [(sx * (w - 4), sy * (h - 4)) for sx in (-1, 1) for sy in (-1, 1)]
     dots = []
-    for x, z in lines:
-        pts = [view(x, 0, z, f / frames) for f in range(frames + 1)]
-        dots.append(("ink", .55, [(px, py, 2.9 * s) for px, py, s in pts]))
-    for start in range(len(slots)):
-        pts = []
-        for f in range(frames + 1):
-            quarter, part = divmod(4 * f / frames, 1)
-            here = start
-            for _ in range(int(quarter) % 4):
-                here = after[here]
-            m = smooth((part - .5) / .5)
-            (x0, z0), (x1, z1) = slots[here], slots[after[here]]
-            hop = 34 * math.sin(math.pi * m) if here != after[here] else 0
-            x, y, s = view(x0 + (x1 - x0) * m, 14 + hop, z0 + (z1 - z0) * m, f / frames)
-            pts.append((x, y, 13 * s))
-        dots.append(("accent" if start == 5 else "ink", 1, pts))
+    for z, opacity, size in ((16, .4, 2.4), (0, 1, 3.4)):
+        for x, y in outline:
+            pts = [view(x, y, z, f / frames) for f in range(frames + 1)]
+            dots.append(("ink", opacity, [(px, py, size * s) for px, py, s in pts]))
+    for card in range(cards):
+        for line, length in enumerate((5, 10)):
+            for i in range(length):
+                pts = []
+                for f in range(frames + 1):
+                    t = f / frames
+                    m = smooth((t - .06 - card * .13) / .12) - smooth((t - .88) / .1)
+                    x, y, s = view(-56 + i * 12.4, -112 + card * 50 + line * 15, -8 - 150 * (1 - m), t)
+                    pts.append((x, y, 4.4 * s * m))
+                dots.append(("accent" if line == 0 else "ink", 1, pts))
     return dots
 
 
-def posts(left, top, gap, frames=24):
-    """One dot per post, two rows per field, with a wave running through."""
+def sorting(cx, cy):
+    """Selection sort, swap by swap, then a shuffle back to the start."""
+    start = [6, 3, 9, 1, 7, 10, 4, 8, 2, 5]
+    states, now = [start[:]], start[:]
+    for i in range(len(now)):
+        j = now.index(min(now[i:]))
+        if i != j:
+            now[i], now[j] = now[j], now[i]
+            states.append(now[:])
+    states += [now[:], now[:], start[:]]
+    per = 6
+    frames = per * (len(states) - 1)
     dots = []
-    for row, (_, count) in enumerate(POSTS):
-        for i in range(count):
-            x, y = left + i // 2 * 15.5, top + row * gap + (i % 2 * 15.5 - 7.75)
-            pts = []
-            for f in range(frames + 1):
-                wave = math.sin(2 * math.pi * (f / frames - x / 700 - row * .06))
-                pts.append((x, y - 2.5 * wave, 4.7 + 1.5 * wave))
-            dots.append(("accent" if row == 0 else "ink", 1, pts))
+    for value in sorted(start):
+        for level in range(value):
+            for z in (9, -9):
+                pts = []
+                for f in range(frames + 1):
+                    k = min(f // per, len(states) - 2)
+                    part = f / per - k
+                    a, b = states[k].index(value), states[k + 1].index(value)
+                    m = smooth(part)
+                    lane = (-1 if b > a else 1) * 55 * math.sin(math.pi * m) if a != b else 0
+                    x, y, d = spin((a + (b - a) * m - 4.5) * 40, 130 - level * 26, z + lane,
+                                   .3 * math.sin(2 * math.pi * f / frames), -.22)
+                    x, y, s = project(x, y, d, cx, cy)
+                    pts.append((x, y, (8.5 if z < 0 else 6) * s))
+                dots.append(("accent" if value == 10 else "ink", 1 if z < 0 else .4, pts))
     return dots
 
 
@@ -192,7 +245,7 @@ def svg(name, height, seconds, dots, labels, colors, still_at=None):
             continue
         out.append(">")
         for attr, k in (("cx", 0), ("cy", 1), ("r", 2)):
-            values = [num(p[k]) if k == 2 or height < 400 else str(round(p[k])) for p in pts]
+            values = [num(p[k]) if k == 2 or name != "hero" else str(round(p[k])) for p in pts]
             if len(set(values)) > 1:
                 out.append(f'<animate attributeName="{attr}" dur="{seconds}s" '
                            f'repeatCount="indefinite" values="{";".join(values)}"/>')
@@ -204,25 +257,21 @@ def svg(name, height, seconds, dots, labels, colors, still_at=None):
 
 
 def scenes():
-    total = sum(n for _, n in POSTS)
+    left, right = 90, 560
     yield ("hero", 490, 12, hero(),
            [label(W / 2, 455, 36, "soft", "배우고, 기록하고, 데이터로 돌아봐요", anchor="middle")], .585)
-    yield ("futsal", 380, 10, football(290, 190),
-           caption(560, "버니즈 FC 애널리틱스",
-                   ["엑셀로 2년을 버티던 풋살 기록,", "직접 만든 앱으로 옮겼어요"], "저장소 보기"), 0)
-    yield ("lineup", 380, 14, court(890, 185),
-           caption(90, "라인업 생성기",
-                   ["프롬프트로 풀다 포기하고,", "4쿼터 로테이션 솔버를 짰어요"], "만든 과정 읽기"), 0)
-    rows = []
-    for i, (field, count) in enumerate(POSTS):
-        y = 206 + i * 58
-        rows += [label(90, y + 11, 31, "ink", field),
-                 label(300 + (count + 1) // 2 * 15.5 + 12, y + 11, 31, "soft", str(count))]
-    yield ("blog", 560, 5, posts(300, 206, 58),
-           [label(90, 90, 50, "ink", "Study Note", 700),
-            label(90, 142, 33, "soft", f"글 {total}개를 썼어요. 점 하나가 글 하나예요"), *rows,
-            label(90, 515, 31, "accent", "블로그 가기", 600),
-            label(1110, 515, 26, "soft", POSTS_AS_OF, anchor="end")], 0)
+    yield ("graph", 400, 14, graph(290, 200),
+           caption(right, "FBC 클러스터링",
+                   ["이웃이 많은 점을 중심으로 그래프를", "묶는 알고리즘을 팀으로 만들었어요"], "저장소 보기"), .6)
+    yield ("meteorites", 400, 16, meteorites(890, 200),
+           caption(left, "운석 데이터 분석",
+                   ["SQL, 파이썬, 태블로로 들여다보니", "운석은 남극에서 가장 많이 나왔어요"], "저장소 보기"), 0)
+    yield ("notifications", 400, 12, phone(290, 200),
+           caption(right, "알림 기록함",
+                   ["아이폰 알림을 모아 검색하는 웹앱,", "기록은 서버로 보내지 않아요"], "저장소 보기"), .8)
+    yield ("sorting", 400, 16, sorting(890, 210),
+           caption(left, "백준 문제 풀이",
+                   ["정렬, 그리디, DP까지", "파이썬으로 94문제를 풀었어요"], "저장소 보기"), 0)
 
 
 if __name__ == "__main__":
